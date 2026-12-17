@@ -74,9 +74,12 @@ import ThemeToggle from "./ThemeToggle.svelte";
     }
 
     footer {
+        --side-padding: 2rem;
+
         margin-top: auto;
         background-color: var(--bg0);
-        padding: 1rem;
+        padding-block: 1rem;
+        padding-inline: var(--side-padding) max(0px, var(--side-padding) - var(--scrollbar-width));
     }
 
     .content {
@@ -84,7 +87,6 @@ import ThemeToggle from "./ThemeToggle.svelte";
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        margin: 0 1em;
     }
 
     .source-and-disclaimer {
@@ -96,8 +98,23 @@ import ThemeToggle from "./ThemeToggle.svelte";
     }
 
     @media screen and (max-width: 900px) {
+        footer {
+            --side-padding: 1rem;
+        }
+
+        .content {
+            flex-direction: column-reverse;
+            gap: 1rem;
+            text-align: center;
+        }
+
         .source-and-disclaimer {
-            flex-direction: column;
+            margin: 0;
+        }
+
+        .p-overline-s {
+            letter-spacing: normal;
+            text-transform: none;
         }
     }
 

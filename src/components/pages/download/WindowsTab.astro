@@ -6,8 +6,9 @@ import DownloadActions from "./DownloadActions.astro";
 import Tab from "./Tab.astro";
 ---
 
-<Tab title="Windows">
+<Tab>
     <DownloadActions
+        slot="actions"
         links={[
             {
                 href: DOWNLOAD_BASE + DownloadFileNames.windows,
@@ -33,7 +34,7 @@ import Tab from "./Tab.astro";
         should open. Just follow the instructions in the terminal.
     </p>
 
-    <Card kind={CardKind.Warning}>
+    <Card slot="extra" kind={CardKind.Warning}>
         <p>Do not run the installer as an Administrator!</p>
         <h3>If you get a SmartScreen warning that the app cannot be opened</h3>
         <p>Click "Run Anyways". You may need to click "more info" to see this option.</p>
@@ -46,9 +47,8 @@ import Tab from "./Tab.astro";
 
 <style>
     h3 {
-        margin: 0;
-        margin-top: 1em;
-        font-size: 1.5em;
-        line-height: initial;
+        margin: 1rem 0 0;
+        font-size: 1rem;
+        line-height: 1.5;
     }
 </style>

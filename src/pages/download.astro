@@ -75,19 +75,17 @@ const downloads = [
         ]
     }}
 >
-    {/* @ts-expect-error Dumb error */}
-    <DownloadTabs client:load>
-        <h1 class="p-page-title" slot="title">
-            Download Vencord
-        </h1>
-        <p class="p-subtitle" slot="subtitle">
-            Choose your platform to see installation instructions.
-        </p>
-        <WindowsTab slot="windowsTab" />
-        <LinuxTab slot="linuxTab" />
-        <MacTab slot="macTab" />
-        <BrowserTab slot="browserTab" />
-    </DownloadTabs>
+    <main>
+        <h1 class="p-page-title">Download Vencord</h1>
+        <p class="p-subtitle">Choose your platform to see installation instructions.</p>
+
+        <DownloadTabs client:load>
+            <WindowsTab slot="windowsTab" />
+            <LinuxTab slot="linuxTab" />
+            <MacTab slot="macTab" />
+            <BrowserTab slot="browserTab" />
+        </DownloadTabs>
+    </main>
 </Layout>
 
 <style>
@@ -95,7 +93,7 @@ const downloads = [
         color: var(--accentPurple);
     }
 
-    .p-subtitle {
-        margin: 0;
+    p {
+        margin-bottom: 1.25rem;
     }
 </style>

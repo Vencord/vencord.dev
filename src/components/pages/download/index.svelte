@@ -3,29 +3,21 @@
     import { onMount, type Snippet } from "svelte";
 
     interface Props {
-        title?: Snippet;
-        subtitle?: Snippet;
+        children?: Snippet;
         windowsTab?: Snippet;
         linuxTab?: Snippet;
         macTab?: Snippet;
         browserTab?: Snippet;
     }
 
-    const { title, subtitle, windowsTab, linuxTab, macTab, browserTab }: Props = $props();
+    const { windowsTab, linuxTab, macTab, browserTab }: Props = $props();
 
     const options = $derived([
-        { label: "Windows", render: windowsTab },
-        { label: "Linux", render: linuxTab },
-        { label: "macOS", render: macTab },
-        { label: "Browser", render: browserTab }
+        { label: "Windows", accent: "var(--accentBlue)", render: windowsTab },
+        { label: "Linux", accent: "var(--accentGreen)", render: linuxTab },
+        { label: "macOS", accent: "var(--accentYellow)", render: macTab },
+        { label: "Browser", accent: "var(--accentOrange)", render: browserTab }
     ] as const);
-
-    const accents = {
-        Windows: "Blue",
-        Linux: "Green",
-        macOS: "Yellow",
-        Browser: "Orange"
-    } as const;
 
     function normalizePlatform(value: string | null | undefined) {
         if (!value) return undefined;
@@ -52,230 +44,133 @@
           })();
 
     let selected = $state(initialValue);
-    let initialized = false;
-    let isPopstate = false;
+
+    onMount(() => {
+        history.replaceState(history.state, "", "#" + selected.toLowerCase());
+    });
 
     $effect(() => {
         localStorage.platform = selected;
-
-        const url = `#${selected.toLowerCase()}`;
-        if (!initialized) {
-            history.replaceState(null, "", url);
-            initialized = true;
-        } else if (isPopstate) {
-            isPopstate = false;
-        } else {
-            history.pushState(null, "", url);
-        }
     });
 
-    onMount(() => {
-        function onNavigate() {
-            const match = normalizePlatform(location.hash.slice(1));
-            if (match) {
-                isPopstate = true;
-                selected = match;
-            }
+    function onNavigate() {
+        const match = normalizePlatform(location.hash.slice(1));
+        if (match) {
+            selected = match;
         }
-
-        window.addEventListener("popstate", onNavigate);
-        window.addEventListener("hashchange", onNavigate);
-        return () => {
-            window.removeEventListener("popstate", onNavigate);
-            window.removeEventListener("hashchange", onNavigate);
-        };
-    });
+    }
 </script>
 
-<div class="container">
-    <div class="page-header">
-        {@render title?.()}
-        {@render subtitle?.()}
-    </div>
+<svelte:window onhashchange={onNavigate} />
 
-    <div class="downloads">
-        {#each options as { label }}
-            <input id={`${label}-radio`} type="radio" name="os" bind:group={selected} value={label} />
-        {/each}
-
-        <div class="platforms">
-            {#each options as { label }}
-                <label for={`${label}-radio`} style={`--accent: var(--accent${accents[label]})`}>
-                    <span class="dot" aria-hidden="true"></span>
-                    {label}
-                </label>
-            {/each}
-        </div>
-
-        <div class="sections">
-            {#each options as { label, render }}
-                <section class="download-section" data-platform={label}>
-                    {@render render!()}
-                </section>
-            {/each}
-        </div>
-    </div>
+<div class="platforms" role="radiogroup" aria-label="Platform">
+    {#each options as { label, accent }}
+        <label style:--platform-color={accent}>
+            <input
+                type="radio"
+                name="os"
+                bind:group={selected}
+                value={label}
+                onchange={() => history.pushState(null, "", "#" + label.toLowerCase())}
+            />
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                {#if label === "Windows"}
+                    <path
+                        d="M2 4.5 10 3.4V11H2Zm9.5-1.3L22 1.7V11H11.5ZM2 12.5h8v8.1l-8-1.1Zm9.5 0H22v9.8l-10.5-1.5Z"
+                    />
+                {:else if label === "Linux"}
+                    <path
+                        fill-rule="evenodd"
+                        d="M12 1C6 1 8 7 6 10c-1 2-3 4-2 7l-2 2c-1 2 3 2 5 3 2 1 3-1 5-1s3 2 5 1c2-1 6-1 5-3l-2-2c1-3-1-5-2-7-2-3 0-9-6-9ZM9 10l3 1.5 3-1.5c2 2 3 5 2 7-2-1-3 0-3 2h-4c0-2-1-3-3-2-1-2 0-5 2-7Zm.5-1.7L12 7l2.5 1.3L12 10ZM9 5.5a1 1.5 0 1 0 2 0 1 1.5 0 1 0-2 0Zm4 0a1 1.5 0 1 0 2 0 1 1.5 0 1 0-2 0Z"
+                    />
+                {:else if label === "macOS"}
+                    <path
+                        d="M12 6C12 3 14 1 17 1c0 3-2 5-5 5Zm9 11c-2 5-4 6-5.5 6-1 0-2-1-3.5-1s-2.5 1-3.5 1C6 23 3 17 3 12c0-4 3-6 5.5-6 1.5 0 2.5 1 3.5 1s2.5-1 4.5-1q3 0 4.5 2.5c-4 2-4 7 0 8.5Z"
+                    />
+                {:else}
+                    <g fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="10" />
+                        <ellipse cx="12" cy="12" rx="4.25" ry="10" />
+                        <path d="M2 12h20" />
+                    </g>
+                {/if}
+            </svg>
+            {label}
+        </label>
+    {/each}
 </div>
 
+{#each options as { label, accent, render }}
+    <section data-platform={label} aria-label={label} style:--platform-color={accent}>
+        {@render render!()}
+    </section>
+{/each}
+
 <style>
-    .container {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        max-width: 1100px;
-    }
-
-    .page-header {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-    .downloads {
-        display: grid;
-        grid-template-columns: 190px minmax(0, 1fr);
-        gap: 1.5rem;
-        align-items: start;
-    }
-
     .platforms {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-bottom: 1px solid var(--fg0-muted2);
     }
 
-    input {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-        border: 0;
+    label,
+    section {
+        --platform-accent: light-dark(color-mix(in srgb, var(--platform-color) 82%, black), var(--platform-color));
     }
 
     label {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
-
-        padding: 0.7rem 0.9rem;
-        border-radius: var(--border-md);
-
-        color: var(--grey1);
-        font-weight: var(--fontWeightMedium);
-
+        justify-content: center;
+        gap: 0.625rem;
+        padding: 1.125rem 0;
+        font-weight: var(--fontWeightSemiBold);
         cursor: pointer;
         user-select: none;
-        transition: color 150ms ease;
     }
 
-    label:hover {
-        color: var(--fg0);
+    label:hover,
+    label:has(:checked) {
+        color: var(--platform-accent);
     }
 
-    #Windows-radio:checked ~ .platforms label[for="Windows-radio"],
-    #Linux-radio:checked ~ .platforms label[for="Linux-radio"],
-    #macOS-radio:checked ~ .platforms label[for="macOS-radio"],
-    #Browser-radio:checked ~ .platforms label[for="Browser-radio"] {
-        color: var(--fg1);
-        font-weight: var(--fontWeightSemiBold);
+    label:has(:checked) {
+        box-shadow: inset 0 -3px currentColor;
     }
 
-    #Windows-radio:focus-visible ~ .platforms label[for="Windows-radio"],
-    #Linux-radio:focus-visible ~ .platforms label[for="Linux-radio"],
-    #macOS-radio:focus-visible ~ .platforms label[for="macOS-radio"],
-    #Browser-radio:focus-visible ~ .platforms label[for="Browser-radio"] {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
+    label:has(:focus-visible) {
+        outline: 2px solid var(--platform-accent);
+        outline-offset: -4px;
     }
 
-    .dot {
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
-        background-color: var(--grey0);
-        transition: background-color 150ms ease;
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
     }
 
-    #Windows-radio:checked ~ .platforms label[for="Windows-radio"] .dot,
-    #Linux-radio:checked ~ .platforms label[for="Linux-radio"] .dot,
-    #macOS-radio:checked ~ .platforms label[for="macOS-radio"] .dot,
-    #Browser-radio:checked ~ .platforms label[for="Browser-radio"] .dot {
-        background-color: var(--accent);
+    svg {
+        width: 1.5rem;
     }
 
-    .sections {
-        min-width: 0;
-    }
-
-    .download-section {
+    section {
         display: none;
-        min-width: 0;
-
-        padding: 1.5rem;
-
-        background-color: var(--bgCurrentWord);
-        border: 1px solid var(--fg0-muted2);
-        border-radius: var(--border-lg);
-
-        animation: fade-in 150ms ease-out;
+        padding-top: 1.75rem;
     }
 
-    #Windows-radio:checked ~ .sections .download-section[data-platform="Windows"],
-    #Linux-radio:checked ~ .sections .download-section[data-platform="Linux"],
-    #macOS-radio:checked ~ .sections .download-section[data-platform="macOS"],
-    #Browser-radio:checked ~ .sections .download-section[data-platform="Browser"] {
+    .platforms:has([value="Windows"]:checked) ~ [data-platform="Windows"],
+    .platforms:has([value="Linux"]:checked) ~ [data-platform="Linux"],
+    .platforms:has([value="macOS"]:checked) ~ [data-platform="macOS"],
+    .platforms:has([value="Browser"]:checked) ~ [data-platform="Browser"] {
         display: block;
     }
 
-    @keyframes fade-in {
-        from {
-            opacity: 0;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .download-section {
-            animation: none;
-        }
-
-        label,
-        .dot {
-            transition: none;
-        }
-    }
-
-    @media screen and (max-width: 800px) {
-        .downloads {
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-
-        .platforms {
-            flex-direction: row;
-            gap: 0.25rem;
-            overflow-x: auto;
-        }
-
+    @media (max-width: 40rem) {
         label {
-            flex: 1;
-            justify-content: center;
-            padding: 0.65rem 0.75rem;
-        }
-    }
-
-    @media screen and (max-width: 500px) {
-        .platforms {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            overflow: visible;
-        }
-
-        .download-section {
-            padding: 1.25rem;
+            flex-direction: column;
+            gap: 0.375rem;
+            padding: 0.875rem 0;
+            font-size: clamp(0.75rem, 3.5vw, 0.9375rem);
         }
     }
 </style>

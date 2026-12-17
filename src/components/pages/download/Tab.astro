@@ -1,29 +1,67 @@
----
-export interface Props {
-    title: string;
-}
-
-const { title } = Astro.props;
----
-
 <div class="tab">
-    <header>
-        <h2>{title}</h2>
-    </header>
+    <slot name="actions" />
 
-    <slot />
+    <div class="instructions">
+        <slot />
+    </div>
+
+    {Astro.slots.has("extra") && (
+        <div class="extra">
+            <slot name="extra" />
+        </div>
+    )}
 </div>
 
 <style>
-    header {
-        margin-bottom: 1.25rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid var(--fg0-muted2);
+    .tab {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+        overflow-wrap: anywhere;
     }
 
-    h2 {
-        margin: 0;
-        font-size: 1.5em;
+    .instructions :global(h2) {
+        font-size: 1.375rem;
         line-height: 1.3;
+        color: var(--fg1);
+        margin: 0 0 0.75rem;
+    }
+
+    .tab :global(p) {
+        max-width: 75ch;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .tab :global(p + p) {
+        margin-top: 0.75rem;
+    }
+
+    .extra {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    .extra :global(ul) {
+        margin: 0.5rem 0 0;
+        padding-left: 1.25rem;
+    }
+
+    .extra :global(details) {
+        padding: 0;
+    }
+
+    .extra :global(summary) {
+        font-size: 1rem;
+        font-weight: var(--fontWeightSemiBold);
+        color: var(--fg1);
+    }
+
+    .extra :global(summary::marker) {
+        color: var(--platform-accent);
+    }
+
+    .extra :global(details p) {
+        margin-top: 0.75rem;
     }
 </style>

@@ -57,13 +57,4 @@
            along with other elements - Tyler */
         outline: auto;
     }
-    button slot {
-        display: inline-block;
-        width: 1.5em;
-        height: 1.5em;
-        color: var(--fg0);
-    }
-    button slot {
-        color: var(--accent);
-    }
 </style>

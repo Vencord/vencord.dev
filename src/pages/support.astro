@@ -10,6 +10,11 @@ import { marked } from "marked";
 const faq = await getSortedCollection("faq");
 const support = await getSortedCollection("support");
 
+const sections = [
+    { title: "Troubleshooting", questions: support },
+    { title: "Frequently Asked Questions", questions: faq }
+];
+
 const structuredData = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -24,8 +29,6 @@ const structuredData = JSON.stringify({
         }))
     )
 });
-
-console.log(structuredData);
 ---
 
 <Layout
@@ -33,120 +36,267 @@ console.log(structuredData);
     description="Browse support articles and frequently asked questions about Vencord"
     breadcrumbs={[["Support & FAQ", "/support"]]}
 >
-    <h1 class="p-page-title">Support & FAQ</h1>
-    <p class="p-subtitle">Questions that we're asked often.</p>
-
-    <div class="faq-sections">
-        <section>
-            <h2>Troubleshooting</h2>
-            <div class="questions">
-                {support.map(async f => {
-                    const { Content } = await render(f);
-                    return (
-                        <Details summary={f.data.title} data-faq-title={f.data.title.replaceAll(" ", "-")}>
-                            <Content />
-                        </Details>
-                    );
-                })}
+    <main>
+        <header>
+            <div>
+                <h1 class="p-page-title">Support & FAQ</h1>
+                <p class="p-subtitle">Questions that we're asked often.</p>
             </div>
-        </section>
+            <input
+                id="faq-search"
+                type="search"
+                aria-label="Search Support & FAQ"
+                placeholder="Search Support & FAQ"
+                hidden
+            />
+        </header>
 
-        <section>
-            <h2>Frequently Asked Questions</h2>
-            <div class="questions">
-                {faq.map(async f => {
-                    const { Content } = await render(f);
-                    return (
-                        <Details summary={f.data.title} data-faq-title={f.data.title.replaceAll(" ", "-")}>
-                            <Content />
-                        </Details>
-                    );
-                })}
-            </div>
-        </section>
-    </div>
+        {sections.map(({ title, questions }) => (
+            <section>
+                <h2>{title}</h2>
+                <div class="questions">
+                    {questions.map(async question => {
+                        const { Content } = await render(question);
+                        const { title, tags } = question.data;
+                        return (
+                            <Details summary={title} id={title.replaceAll(" ", "-")} data-tags={tags.join(" ")}>
+                                <Content />
+                            </Details>
+                        );
+                    })}
+                </div>
+            </section>
+        ))}
 
-    <p>
-        Still lost? Visit our <a href="/discord">support server</a> for more assistance! We're happy to help.
-    </p>
+        <p id="no-results" role="status" hidden>
+            No matching questions.
+        </p>
+        <p>
+            Still lost? Visit our <a href="/discord">support server</a> for more assistance! We're happy to help.
+        </p>
+    </main>
 
     <script is:inline type="application/ld+json" set:html={structuredData} />
 </Layout>
 
 <script>
-    const faqs = [...document.querySelectorAll("details")];
+    import { decodeHash } from "@scripts/text";
 
-    const faqTitle = location.hash.slice(1);
-    const faq = faqs.find(f => f.dataset.faqTitle === faqTitle);
-    if (faq) {
-        faq.open = true;
-        faq.scrollIntoView({
-            behavior: "smooth"
-        });
+    const search = document.querySelector<HTMLInputElement>("#faq-search")!;
+    const noResults = document.getElementById("no-results")!;
+    const sections = document.querySelectorAll<HTMLElement>("main section");
+    const questions = [...document.querySelectorAll<HTMLDetailsElement>(".questions details")];
+
+    function filterQuestions() {
+        const words = search.value.toLowerCase().trim().split(/\s+/);
+        for (const question of questions) {
+            const text = `${question.textContent} ${question.dataset.tags}`.toLowerCase();
+            question.hidden = !words.every(word => text.includes(word));
+        }
+
+        for (const section of sections) {
+            section.hidden = !section.querySelector("details:not([hidden])");
+        }
+        noResults.hidden = questions.some(question => !question.hidden);
     }
 
-    for (const faq of faqs) {
-        faq.addEventListener("toggle", () => {
-            const openFaqs = faqs.filter(f => f.open);
-            if (openFaqs.length === 1) {
-                location.hash = openFaqs[0].dataset.faqTitle!;
-            } else {
-                location.hash = "";
-            }
-        });
+    function openLinkedQuestion() {
+        const id = decodeHash(location.hash);
+        const question = questions.find(question => question.id === id);
+        if (!question) {
+            return;
+        }
+
+        if (question.hidden) {
+            search.value = "";
+            filterQuestions();
+        }
+
+        for (const other of questions) {
+            other.open = other === question;
+        }
+        question.scrollIntoView();
     }
+
+    function updateLink() {
+        const open = questions.filter(question => question.open && !question.hidden);
+        const hash = open.length === 1 ? "#" + open[0].id : "";
+        history.replaceState(history.state, "", location.pathname + location.search + hash);
+    }
+
+    search.hidden = false;
+    search.addEventListener("input", () => {
+        filterQuestions();
+        updateLink();
+    });
+
+    for (const question of questions) {
+        question.addEventListener("toggle", updateLink);
+    }
+
+    openLinkedQuestion();
+    window.addEventListener("hashchange", openLinkedQuestion);
 </script>
 
 <style>
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+    }
+
     h1 {
         color: var(--accentAqua);
     }
 
-    h2 {
-        font-size: 2.5em;
-        line-height: 2.5rem;
-        margin-block: 1em 0.5em;
+    .p-subtitle {
+        margin-bottom: 0;
     }
 
-    .faq-sections {
-        display: grid;
-        gap: 2em;
-        margin-bottom: 3rem;
+    input {
+        width: min(100%, 20rem);
+        padding: 0.875rem 1rem;
+        background: var(--bg0);
+        color: var(--fg1);
+        border: 1px solid var(--fg0-muted2);
+        border-radius: var(--border-md);
+    }
+
+    input::placeholder {
+        color: var(--secondary-text);
+    }
+
+    input:focus-visible,
+    .questions :global(summary:focus-visible) {
+        outline: 2px solid var(--accentAqua);
+        outline-offset: -2px;
+    }
+
+    section {
+        margin-block: 2rem;
+    }
+
+    h2 {
+        font-size: 1.375rem;
+        line-height: 1.3;
+        color: var(--fg1);
+        margin: 0 0 0.875rem;
     }
 
     .questions {
-        display: grid;
-        gap: 1em;
+        background: var(--surface);
+        border-radius: var(--border-md);
+        overflow: hidden;
     }
 
-    .questions > :global(details) {
-        border-bottom: 1px solid var(--fg0-muted);
+    .questions :global(details) {
+        padding: 0;
+        scroll-margin-top: 5rem;
     }
 
-    /* style some markdown elements */
+    .questions :global(details:not([hidden]) ~ details) {
+        border-top: 1px solid var(--fg0-muted2);
+    }
+
+    .questions :global(summary) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1rem 1.25rem;
+        list-style: none;
+        font-size: 1rem;
+        font-weight: var(--fontWeightMedium);
+        line-height: 1.45;
+        color: var(--fg1);
+    }
+
+    .questions :global(summary::-webkit-details-marker) {
+        display: none;
+    }
+
+    .questions :global(summary::after) {
+        content: "";
+        flex: none;
+        width: 0.45rem;
+        height: 0.45rem;
+        border: solid var(--secondary-text);
+        border-width: 0 2px 2px 0;
+        transform: translateY(-0.125rem) rotate(45deg);
+    }
+
+    .questions :global(details[open] summary::after) {
+        transform: translateY(0.125rem) rotate(225deg);
+        border-color: currentColor;
+    }
+
+    .questions :global(summary:hover),
+    .questions :global(details[open] summary) {
+        color: color-mix(in srgb, var(--accentAqua) 75%, var(--fg1));
+    }
+
+    .questions :global(details[open] .content) {
+        padding: 0 1.25rem 1.25rem;
+        border: none;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .questions :global(.content > :first-child) {
+        margin-top: 0;
+    }
+
+    .questions :global(.content > :last-child) {
+        margin-bottom: 0;
+    }
+
+    p,
+    .questions :global(p) {
+        line-height: 1.6;
+    }
+
+    .questions :global(:is(ul, ol)) {
+        padding-left: 1.375rem;
+    }
+
+    .questions :global(li + li) {
+        margin-top: 0.375rem;
+    }
 
     .questions :global(code:not(pre > code)) {
         background-color: var(--bg0);
         border-radius: var(--border-xs);
-        text-align: center;
         padding: 0 4px;
         margin: 0 2px;
-        overflow-wrap: anywhere;
     }
 
     .questions :global(.astro-code) {
-        padding: 1em;
+        padding: 1rem;
         background-color: var(--bg0) !important;
         border-radius: var(--border-sm);
-
         overflow-x: auto;
-        min-width: 0;
-        max-width: 100%;
     }
 
     .questions :global(h3) {
-        margin: 1em 0;
-        font-size: 1.2em;
-        line-height: 1.4em;
+        margin: 1.25rem 0 0.5rem;
+        font-size: 1.0625rem;
+        line-height: 1.4;
+    }
+
+    @media (max-width: 42rem) {
+        input {
+            width: 100%;
+        }
+
+        .questions :global(details) {
+            scroll-margin-top: 7rem;
+        }
+
+        .questions :global(summary),
+        .questions :global(details[open] .content) {
+            padding-inline: 1rem;
+        }
     }
 </style>

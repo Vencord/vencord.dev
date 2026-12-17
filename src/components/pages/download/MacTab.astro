@@ -6,8 +6,9 @@ import DownloadActions from "./DownloadActions.astro";
 import Tab from "./Tab.astro";
 ---
 
-<Tab title="macOS">
+<Tab>
     <DownloadActions
+        slot="actions"
         links={[
             {
                 href: DOWNLOAD_BASE + DownloadFileNames.macOS,

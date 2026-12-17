@@ -1,328 +1,373 @@
 <script lang="ts">
+    import { decodeHash, splitPluginName } from "@scripts/text";
     import type { PluginData } from "@scripts/types";
     import { onMount } from "svelte";
 
-    export let plugins: PluginData[];
+    import PluginFilter from "./PluginFilter.svelte";
+    import PluginTags from "./PluginTags.svelte";
 
-    const criteria = [
-        {
-            name: "Has Commands",
-            state: false,
-            check: (p: PluginData) => p.hasCommands
-        },
-        {
-            name: "Desktop",
-            state: false,
-            check: (p: PluginData) => p.target !== "web"
-        },
-        {
-            name: "Web",
-            state: false,
-            check: (p: PluginData) => p.target === "web"
-        }
-    ];
+    let { plugins }: { plugins: PluginData[] } = $props();
 
-    let filter = "";
-    let loaded = false;
+    const platforms: Record<string, string[]> = {
+        Desktop: ["desktop", "discordDesktop"],
+        Vesktop: ["desktop", "web", "vesktop"],
+        Web: ["web", "browser"]
+    };
 
-    onMount(() => {
-        try {
-            const hash = location.hash.slice(1);
-            if (hash) filter = decodeURIComponent(hash);
-        } catch {}
-        loaded = true;
-    });
+    const categories = $derived([...new Set(plugins.flatMap(plugin => plugin.tags))].sort());
 
-    $: if (loaded) location.hash = filter;
+    let search = $state("");
+    let category = $state("");
+    let platform = $state("");
+    let showFilters = $state(false);
 
-    $: lowerFilter = filter.toLowerCase();
-    $: filteredPlugins = plugins.filter(p => {
-        for (const c of criteria) {
-            if (c.state && !c.check(p)) return false;
-        }
+    const filterCount = $derived([category, platform].filter(Boolean).length);
 
-        if (p.name.toLowerCase().includes(lowerFilter)) return true;
-        if (p.description.toLowerCase().includes(lowerFilter)) return true;
-        if (p.tags.some(t => t.toLowerCase().includes(lowerFilter))) return true;
-        if (p.authors.some(a => a.name.toLowerCase().includes(lowerFilter))) return true;
-        return false;
-    });
-
-    function highlightMatches(text: string) {
-        if (!filter) return text;
-
-        return text.replace(new RegExp(filter, "gi"), match => `<mark>${match}</mark>`);
+    function readSearch() {
+        search = decodeHash(location.hash);
     }
 
-    function overflowTooltips(node: HTMLElement, _: PluginData) {
-        const applyTitle = () => {
-            const hasOverflow =
-                node.scrollWidth > node.clientWidth ||
-                (!node.classList.contains("author") && node.scrollHeight > node.clientHeight);
+    onMount(readSearch);
 
-            node.title = hasOverflow ? node.textContent! : "";
-        };
+    function updateSearch(value: string) {
+        search = value;
+        const hash = value ? "#" + encodeURIComponent(value) : "";
+        history.replaceState(history.state, "", location.pathname + location.search + hash);
+    }
 
-        applyTitle();
-        return {
-            update() {
-                applyTitle();
+    function resetFilters() {
+        updateSearch("");
+        category = "";
+        platform = "";
+    }
+
+    const query = $derived(search.trim().toLowerCase());
+    const escapedQuery = $derived(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const matches = $derived(new RegExp(`(${escapedQuery})`, "gi"));
+
+    const filteredPlugins = $derived(
+        plugins.filter(plugin => {
+            if (category && !plugin.tags.includes(category)) {
+                return false;
             }
-        };
-    }
+            if (platform && plugin.target && !platforms[platform].includes(plugin.target)) {
+                return false;
+            }
+
+            return (
+                !query ||
+                plugin.name.toLowerCase().includes(query) ||
+                plugin.description.toLowerCase().includes(query) ||
+                plugin.tags.some(tag => tag.toLowerCase().includes(query)) ||
+                plugin.authors.some(author => author.name.toLowerCase().includes(query))
+            );
+        })
+    );
 </script>
 
-<div>
-    <section>
-        <h2>Filter</h2>
+<svelte:window onhashchange={readSearch} />
 
-        <div class="criteria">
-            {#each criteria as c}
-                <label>
-                    <input type="checkbox" bind:checked={c.state} />
-                    {c.name}
-                </label>
+{#snippet highlight(text: string, wrapName = false)}
+    {#each query ? text.split(matches) : [text] as part, index}
+        {#if index % 2}
+            <mark>{part}</mark>
+        {:else if wrapName}
+            {#each splitPluginName(part) as word}
+                {word}<wbr />
             {/each}
+        {:else}
+            {part}
+        {/if}
+    {/each}
+{/snippet}
+
+<div class="filters" role="search" aria-label="Plugins">
+    <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+        </svg>
+        <input
+            type="search"
+            placeholder="Search by Name, Author or Description..."
+            aria-label="Search plugins by name, author, description or tag"
+            value={search}
+            oninput={event => updateSearch(event.currentTarget.value)}
+        />
+    </label>
+
+    <button class="toggle" aria-expanded={showFilters} aria-label="Filter" onclick={() => (showFilters = !showFilters)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+            <circle cx="8.5" cy="7" r="2.5" />
+            <circle cx="15.5" cy="17" r="2.5" />
+        </svg>
+        {#if filterCount}{filterCount}{/if}
+    </button>
+
+    <div class="options" class:expanded={showFilters}>
+        <div class="dropdown">
+            <PluginFilter label="Category" placeholder="All categories" options={categories} bind:value={category} />
         </div>
 
-        <div class="search">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                <path
-                    fill="currentColor"
-                    d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"
-                />
-            </svg>
-            <input type="text" placeholder="Search by Name, Author or Description..." bind:value={filter} />
+        <div class="dropdown">
+            <PluginFilter
+                label="Platform"
+                placeholder="All platforms"
+                options={Object.keys(platforms)}
+                bind:value={platform}
+            />
         </div>
-    </section>
+    </div>
+</div>
 
-    <section class="plugins-grid">
-        {#each filteredPlugins as p}
-            <div class="plugin">
-                <!--
-                    <img src={plugin.screenshot || "/assets/screenshot-placeholder.png"} class="plugin-screenshot" />
-                -->
-                <a class="plugin-content plugin-link" href={`/plugins/${encodeURIComponent(p.name)}`}>
-                    <h3 class="p-label-l">
-                        {@html highlightMatches(p.name)}
-                    </h3>
-                    <span use:overflowTooltips={p} class="author ellipsis-overflow">
-                        {@html highlightMatches(p.authors.map(a => a.name).join(", "))}
-                    </span>
-                    <p use:overflowTooltips={p} class="description ellipsis-overflow">
-                        {@html highlightMatches(p.description)}
-                    </p>
+{#if query || filterCount}
+    <div class="results">
+        <span role="status">{filteredPlugins.length} of {plugins.length} plugins</span>
+        <button onclick={resetFilters}>Clear filters</button>
+    </div>
+{/if}
 
-                    <!--
-                        <span class="plugin-badges">
-                            {plugin.required && (
-                                <Icon
-                                    name="fa-solid:asterisk"
-                                    title="Required"
-                                />
-                            )}
-                            {(plugin.required ||
-                                plugin.enabledByDefault) && (
-                                <Icon
-                                    name="fa-solid:plug"
-                                    title="Enabled by default"
-                                />
-                            )}
-                            {plugin.hasCommands && (
-                                <Icon
-                                    name="fa-solid:terminal"
-                                    title="Has commands"
-                                />
-                            )}
-                            {plugin.target === "desktop" && (
-                                <Icon
-                                    name="fa-solid:desktop"
-                                    title="Desktop only"
-                                />
-                            )}
-                            {plugin.target === "web" && (
-                                <Icon
-                                    name="fa-solid:globe"
-                                    title="Web only"
-                                />
-                            )}
-                            {plugin.target === "dev" && (
-                                <Icon
-                                    name="fa-solid:code"
-                                    title="Dev only"
-                                />
-                            )}
-                        </span>
-                    -->
-                </a>
-            </div>
-        {/each}
-    </section>
+<div class="plugins-grid">
+    {#each filteredPlugins as plugin (plugin.name)}
+        {@const authors = plugin.authors.map(author => author.name).join(", ")}
+        <a href={`/plugins/${encodeURIComponent(plugin.name)}`}>
+            <h2>{@render highlight(plugin.name, true)}</h2>
+            <PluginTags tags={plugin.tags} {query} />
+            <p>{@render highlight(plugin.description)}</p>
+            <span class="author" title={authors}>by {@render highlight(authors)}</span>
+        </a>
+    {:else}
+        <p class="empty">No plugins match your search.</p>
+    {/each}
 </div>
 
 <style>
-    h2 {
-        margin-block: 0.2em;
-        font-size: 2em;
+    p {
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .filters {
+        display: flex;
+        align-items: stretch;
+        margin-block: 1.75rem 1.5rem;
+        background: var(--bg0);
+        border: 1px solid var(--fg0-muted2);
+        border-radius: var(--border-md);
+    }
+
+    .search,
+    .toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-inline: 1rem;
+    }
+
+    .search {
+        flex: 1;
+        min-width: 0;
+        color: var(--secondary-text);
+    }
+
+    button,
+    input {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    input[type="search"] {
+        width: 100%;
+        min-width: 0;
+        height: 3.25rem;
+        color: var(--fg1);
+        cursor: text;
+        text-overflow: ellipsis;
+        outline: none;
+    }
+
+    input::placeholder {
+        color: var(--secondary-text);
+    }
+
+    .toggle {
+        display: none;
+    }
+
+    svg {
+        width: 1.125rem;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(12rem, 1fr));
+        font-size: 0.9375rem;
+    }
+
+    .dropdown,
+    .toggle {
+        position: relative;
+    }
+
+    .dropdown::before,
+    .toggle::before {
+        content: "";
+        position: absolute;
+        inset: 25% auto 25% 0;
+        border-left: 1px solid var(--fg0-muted2);
+    }
+
+    .toggle[aria-expanded="true"] {
+        color: var(--accentBlue);
+    }
+
+    .filters:has(input[type="search"]:focus),
+    :is(a, button):focus-visible {
+        outline: 2px solid var(--accentBlue);
+        outline-offset: 2px;
+    }
+
+    .results {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        margin: -0.5rem 0 1rem;
+        font-size: 0.875rem;
+        color: var(--secondary-text);
+    }
+
+    .results button {
+        color: var(--accentBlue);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
     }
 
     .plugins-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-auto-columns: 1fr;
-        grid-gap: 1em;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+        gap: 1rem;
     }
 
-    @media screen and (max-width: 1200px) {
-        .plugins-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    a {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: 1.25rem;
+        border-radius: var(--border-md);
+        background: var(--surface);
+        color: var(--fg0);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    @media not (pointer: coarse) {
+        a:hover {
+            box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            a {
+                transition:
+                    transform 150ms ease-out,
+                    box-shadow 150ms ease-out;
+            }
+
+            a:hover {
+                transform: translateY(-2px);
+            }
+
+            /* Keep the bottom edge clickable while the card lifts. */
+            a:hover::after {
+                content: "";
+                position: absolute;
+                inset: 100% 0 -2px;
+            }
         }
     }
 
-    @media screen and (max-width: 800px) {
-        .plugins-grid {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
-    .plugin {
-        display: flex;
-        flex-direction: column;
-        background: var(--bg4);
-
-        border-radius: var(--border-lg);
-        padding: 1em;
-        padding-bottom: 2em;
-
-        transition: 200ms box-shadow cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-
-    .plugin:hover {
-        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-    }
-
-    .plugin-link {
-        color: unset;
-        text-decoration: unset;
-    }
-
-    .plugin-screenshot {
-        object-fit: cover;
-        width: 100%;
-        border-radius: var(--border-sm);
-        margin-bottom: 1em;
-    }
-
-    .plugin-content {
-        display: flex;
-        flex-direction: column;
-        position: relative;
-    }
-
-    h3 {
+    h2 {
+        color: var(--fg1);
         margin: 0;
-        word-wrap: break-word;
-        line-height: normal;
+        font-size: 1.1875rem;
+        line-height: 1.3;
     }
 
-    .plugin-badges {
-        display: flex;
-        gap: 0.5em;
-
-        position: absolute;
-        bottom: 1em;
-    }
-
-    .ellipsis-overflow {
-        overflow: hidden;
-        text-overflow: ellipsis;
+    a p {
+        font-size: 0.9375rem;
     }
 
     .author {
+        margin-top: auto;
+        padding-top: 0.25rem;
+        color: var(--secondary-text);
+        font-size: 0.875rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .author::before {
-        content: "by ";
-        color: var(--grey2);
+    .empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding-block: 3rem;
     }
 
-    .description {
-        font-size: 0.9em;
-        filter: brightness(90%);
-        margin-bottom: 0;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        line-clamp: 3;
-        -webkit-box-orient: vertical;
-        box-orient: vertical;
-    }
+    @media (max-width: 58rem) {
+        .filters {
+            flex-wrap: wrap;
+        }
 
-    svg {
-        width: 1.5em;
-        height: 1.5em;
-        shape-rendering: auto;
-        color: var(--color);
-    }
+        .options {
+            width: 100%;
+            min-height: 3rem;
+            border-top: 1px solid var(--fg0-muted2);
+        }
 
-    .criteria {
-        display: flex;
-        flex-direction: row;
-    }
-
-    @media screen and (max-width: 400px) {
-        .criteria {
-            flex-direction: column;
+        .dropdown:first-child::before {
+            display: none;
         }
     }
 
-    .criteria label {
-        display: flex;
-        gap: 0.5em;
-        flex-direction: row;
-        align-items: center;
-        white-space: nowrap;
-    }
+    @media (max-width: 40rem) {
+        .filters {
+            margin-block: 1.25rem;
+        }
 
-    .criteria label:not(:last-child) {
-        margin-right: 1em;
-    }
+        .toggle {
+            display: flex;
+        }
 
-    .search {
-        position: relative;
-        height: 5em;
-    }
+        .options {
+            display: none;
+        }
 
-    .search :is(svg, input) {
-        position: absolute;
-    }
+        .options.expanded {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-auto-rows: 3rem;
+        }
 
-    .search svg {
-        left: 0.5em;
-        top: 2.05em;
-        z-index: 2;
-        color: var(--grey0);
-        height: 1em;
-    }
+        .options > :not(:first-child) {
+            border-top: 1px solid var(--fg0-muted2);
+        }
 
-    .search input {
-        text-indent: 1.5em;
-        background: var(--bg0);
-        color: var(--fg0);
-        border: none;
-        border-radius: var(--border-lg);
-        box-sizing: border-box;
-        width: 100%;
-        margin: 1em 0;
-        padding: 1em;
-    }
+        .options > *::before {
+            display: none;
+        }
 
-    .search input::placeholder {
-        color: var(--grey0);
-    }
-
-    input[type="checkbox"] {
-        height: 1em;
-        width: 1em;
+        a {
+            padding: 1rem;
+        }
     }
 </style>

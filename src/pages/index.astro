@@ -42,7 +42,7 @@ const features = [
 if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple of 3");
 ---
 
-<Layout description="Vencord is the cutest modification for Discord">
+<Layout wide description="Vencord is the cutest modification for Discord">
     <header>
         <section class="tagline">
             <OptimizedImage id="cute-logo" src="/assets/cute-logo" alt="Vencord cute wordmark" />
@@ -114,8 +114,9 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
     }
 
     h2 {
-        color: var(--grey1);
-        font-size: 2.25em;
+        color: var(--grey2);
+        font-size: clamp(1.625rem, 7vw, 2.25rem);
+        text-wrap: balance;
     }
 
     .buttons {
@@ -125,7 +126,7 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
 
     .main-btn {
         background-color: var(--accentPurple);
-        color: var(--bgCurrentWord);
+        color: var(--bg0);
         outline: none;
     }
 

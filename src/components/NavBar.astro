@@ -12,7 +12,7 @@ const page = Astro.url.pathname.split("/")[1];
 ---
 
 <nav>
-    <div class="nav-content">
+    <div class="nav-content page-width">
         <div id="logo">
             <a href="/" id="title">
                 <OptimizedImage src="/assets/logo-nav" id="logo-img" alt="Vencord Home" />
@@ -47,7 +47,6 @@ const page = Astro.url.pathname.split("/")[1];
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        margin: 0 var(--horizontal-margin);
     }
 
     h4 {
@@ -132,26 +131,27 @@ const page = Astro.url.pathname.split("/")[1];
         }
     }
 
-    @media only screen and (max-width: 600px) {
+    @media (max-width: 600px) {
         .nav-content {
-            margin-top: 1em;
-            position: relative;
             flex-direction: column;
+            padding-top: 0.75rem;
         }
 
         #btns {
-            width: 100%;
-            justify-content: center;
+            font-size: clamp(0.75rem, 3.6vw, 1rem);
+            letter-spacing: normal;
         }
 
         ul {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1em;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 0.25rem 0;
+        }
 
-            li {
-                text-align: center;
-            }
+        li a {
+            display: block;
+            padding: 0.75em 0.55em;
         }
     }
 

@@ -5,11 +5,6 @@
     --fontWeightRegular: 400;
 }
 
-html {
-    /* make scrollbar overlay over the content, not taking up any space */
-    overflow-y: overlay;
-}
-
 h1,
 h2,
 h3,
@@ -35,8 +30,7 @@ h3 {
     line-height: 3rem;
 }
 
-h4,
-.p-page-title {
+h4 {
     font-size: 2.25em;
     line-height: 2.75rem;
     margin-bottom: 0;
@@ -59,6 +53,18 @@ p {
 .p-subtitle {
     margin-top: -0.1em;
     color: var(--grey1);
+}
+
+.p-page-title {
+    margin: 0;
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    line-height: 1.2;
+}
+
+.p-page-title + .p-subtitle {
+    margin-top: 0.375rem;
+    color: var(--fg0);
+    line-height: 1.5;
 }
 
 .p-display {

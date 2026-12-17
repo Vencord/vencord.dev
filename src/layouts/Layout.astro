@@ -7,6 +7,7 @@ import type { APIContainerComponent } from "discord-api-types/v10";
 
 export interface Props {
     title?: string;
+    wide?: boolean;
     description: string;
     opengraph?: boolean;
     breadcrumbs?: [name: string, url: string][];
@@ -128,7 +129,7 @@ if (Astro.url.pathname === "/") {
 
         <NavBar />
 
-        <div>
+        <div class:list={["page-width", { wide: Astro.props.wide }]}>
             <slot />
         </div>
 
@@ -176,44 +177,44 @@ if (Astro.url.pathname === "/") {
         /* Light Theme */
         --light-bg0: #f9f5d7;
         --light-bg1: #f5edca;
-        --light-bg2: #f2eac7;
-        --light-bg3: #f2e4bc;
-        --light-bg4: #efdfb7;
+        --light-bg2: #f3eac7;
+        --light-bg3: #f2e5bc;
+        --light-bg4: #eee0b7;
         --light-bg5: #ebdbb2;
 
-        --light-bgDim: #f2eac7;
+        --light-bgDim: #f3eac7;
 
-        --light-bgCurrentWord: #f2eac7;
+        --light-bgCurrentWord: #f3eac7;
 
-        --light-bgDiffGreen: #e4edc7;
+        --light-bgDiffGreen: #e4edc8;
         --light-bgDiffBlue: #e0e9d3;
         --light-bgDiffRed: #f8e4c9;
 
-        --light-bgVisualYellow: #f9e9bf;
-        --light-bgVisualGreen: #dce5c2;
-        --light-bgVisualBlue: #d8e1cc;
+        --light-bgVisualYellow: #f9eabf;
+        --light-bgVisualGreen: #dde5c2;
+        --light-bgVisualBlue: #d9e1cc;
         --light-bgVisualRed: #f0ddc3;
 
-        --light-bgAccentYellow: #a96b2d;
-        --light-bgAccentGreen: #6f8252;
+        --light-bgAccentYellow: #a96b2c;
+        --light-bgAccentGreen: #6f8352;
         --light-bgAccentRed: #ae5858;
 
         --light-accentRed: #c14a4a;
         --light-accentOrange: #c35e0a;
-        --light-accentYellow: #b37109;
+        --light-accentYellow: #b47109;
         --light-accentGreen: #6c782e;
-        --light-accentAqua: #4b7a5d;
+        --light-accentAqua: #4c7a5d;
         --light-accentBlue: #45707a;
         --light-accentPurple: #945e80;
 
         --light-accentPurpleRgb: 148, 94, 128; /* why? */
 
-        --light-fg0: #644735;
-        --light-fg0-muted: #64473566;
-        --light-fg0-muted2: #64473525;
-        --light-fg1: #503829;
+        --light-fg0: #654735;
+        --light-fg0-muted: #65473566;
+        --light-fg0-muted2: #65473525;
+        --light-fg1: #4f3829;
 
-        --light-grey0: #a79a83;
+        --light-grey0: #a89984;
         --light-grey1: #928374;
         --light-grey2: #7c6f64;
 
@@ -223,7 +224,7 @@ if (Astro.url.pathname === "/") {
         --dark-bg2: #282828;
         --dark-bg3: #3c3836;
         --dark-bg4: #3c3836;
-        --dark-bg5: #504944;
+        --dark-bg5: #504945;
 
         --dark-bgDim: #141617;
 
@@ -238,28 +239,28 @@ if (Astro.url.pathname === "/") {
         --dark-bgVisualBlue: #2e3b3b;
         --dark-bgVisualRed: #442e2d;
 
-        --dark-bgAccentYellow: #d8a656;
-        --dark-bgAccentGreen: #a8b665;
+        --dark-bgAccentYellow: #d8a657;
+        --dark-bgAccentGreen: #a9b665;
         --dark-bgAccentRed: #ea6962;
 
         --dark-accentRed: #ea6962;
-        --dark-accentOrange: #e78a4f;
-        --dark-accentYellow: #d8a656;
-        --dark-accentGreen: #a8b665;
-        --dark-accentAqua: #89b481;
-        --dark-accentBlue: #7caea3;
+        --dark-accentOrange: #e78a4e;
+        --dark-accentYellow: #d8a657;
+        --dark-accentGreen: #a9b665;
+        --dark-accentAqua: #89b482;
+        --dark-accentBlue: #7daea3;
         --dark-accentPurple: #d3869b;
 
-        --dark-accentPurpleRgb: 211, 133, 155;
+        --dark-accentPurpleRgb: 211, 134, 155;
 
         --dark-fg0: #d4be98;
         --dark-fg0-muted: #d4be9866;
         --dark-fg0-muted2: #d4be9825;
-        --dark-fg1: #ddc7a0;
+        --dark-fg1: #ddc7a1;
 
         --dark-grey0: #7c6f64;
-        --dark-grey1: #918274;
-        --dark-grey2: #a79a83;
+        --dark-grey1: #928374;
+        --dark-grey2: #a89984;
 
         /* Astro Code Colors */
 
@@ -285,6 +286,7 @@ if (Astro.url.pathname === "/") {
 
     /* Light class */
     .light {
+        color-scheme: light;
         --bg0: var(--light-bg0);
         --bg1: var(--light-bg1);
         --bg2: var(--light-bg2);
@@ -295,6 +297,7 @@ if (Astro.url.pathname === "/") {
         --bgDim: var(--light-bgDim);
 
         --bgCurrentWord: var(--light-bgCurrentWord);
+        --surface: var(--light-bg0);
 
         --bgDiffGreen: var(--light-bgDiffGreen);
         --bgDiffBlue: var(--light-bgDiffBlue);
@@ -330,6 +333,10 @@ if (Astro.url.pathname === "/") {
     }
 
     /* Dark class (+ default colors) */
+    .dark {
+        color-scheme: dark;
+    }
+
     .dark,
     :root {
         --bg0: var(--dark-bg0);
@@ -342,6 +349,7 @@ if (Astro.url.pathname === "/") {
         --bgDim: var(--dark-bgDim);
 
         --bgCurrentWord: var(--dark-bgCurrentWord);
+        --surface: var(--dark-bgCurrentWord);
 
         --bgDiffGreen: var(--dark-bgDiffGreen);
         --bgDiffBlue: var(--dark-bgDiffBlue);
@@ -390,6 +398,7 @@ if (Astro.url.pathname === "/") {
             --bgDim: var(--light-bgDim);
 
             --bgCurrentWord: var(--light-bgCurrentWord);
+            --surface: var(--light-bg0);
 
             --bgDiffGreen: var(--light-bgDiffGreen);
             --bgDiffBlue: var(--light-bgDiffBlue);
@@ -416,6 +425,7 @@ if (Astro.url.pathname === "/") {
 
             --fg0: var(--light-fg0);
             --fg0-muted: var(--light-fg0-muted);
+            --fg0-muted2: var(--light-fg0-muted2);
             --fg1: var(--light-fg1);
 
             --grey0: var(--light-grey0);
@@ -442,7 +452,9 @@ if (Astro.url.pathname === "/") {
     }
 
     body {
-        --horizontal-margin: 20%;
+        --scrollbar-width: calc(100vw - 100%);
+        --page-margin: clamp(5vw, (100vw - 1080px) / 2, 20vw);
+        --secondary-text: color-mix(in srgb, var(--grey2) 85%, var(--fg1));
 
         display: flex;
         flex-direction: column;
@@ -455,20 +467,23 @@ if (Astro.url.pathname === "/") {
     }
 
     div {
-        margin: 2em var(--horizontal-margin);
+        margin-block: 2em;
         height: 100%;
         flex: 1;
         position: relative;
     }
 
-    @media screen and (max-width: 1200px) {
-        body {
-            --horizontal-margin: 5%;
-        }
+    div:not(.wide) {
+        --page-margin: max(5vw, (100vw - 60rem) / 2);
     }
 </style>
 
 <style is:global>
+    .page-width {
+        /* Let the scrollbar take space from the right margin without recentering the page. */
+        margin-inline: var(--page-margin) max(0px, var(--page-margin) - var(--scrollbar-width));
+    }
+
     .no-wrap {
         white-space: nowrap;
     }

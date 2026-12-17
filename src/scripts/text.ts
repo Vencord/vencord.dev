@@ -14,3 +14,16 @@ export function humanFriendlyJoin(elements: any[], mapper: (e: any) => string = 
 
     return s;
 }
+
+export function splitPluginName(name: string) {
+    return name.split(/(?<=[a-z])(?=[A-Z])/);
+}
+
+export function decodeHash(hash: string) {
+    const value = hash.slice(1);
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}

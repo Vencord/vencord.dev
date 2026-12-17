@@ -13,7 +13,7 @@ export interface PluginData {
     hasCommands: boolean;
     required: boolean;
     enabledByDefault: boolean;
-    target: "desktop" | "discordDesktop" | "web" | "dev";
+    target?: "desktop" | "discordDesktop" | "web" | "dev" | "browser" | "vesktop";
     filePath: string;
 }
 

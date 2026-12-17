@@ -8,8 +8,9 @@ import DownloadActions from "./DownloadActions.astro";
 import Tab from "./Tab.astro";
 ---
 
-<Tab title="Linux">
+<Tab>
     <DownloadActions
+        slot="actions"
         links={[
             {
                 href: DOWNLOAD_BASE + DownloadFileNames.linux,
@@ -25,61 +26,71 @@ import Tab from "./Tab.astro";
         ]}
     />
 
-    <Details summary="How to run the Installer">
-        <p>
-            In your file manager, right-click the downloaded <strong>{DownloadFileNames.linux}</strong> file and choose{" "}
-            <strong>Properties</strong>.
-        </p>
-        <ul>
-            <li>
-                <strong>GNOME:</strong> Turn on <strong>Executable as Program</strong> and close the window.
-            </li>
-            <li>
-                <strong>KDE:</strong> Open the <strong>Permissions</strong> tab, check{" "}
-                <strong>Allow executing file as program</strong>, and click OK.
-            </li>
-        </ul>
+    <h2>How to run the Installer</h2>
+    <p>
+        In your file manager, right-click the downloaded <strong>{DownloadFileNames.linux}</strong> file and choose{" "}
+        <strong>Properties</strong>.
+    </p>
+    <dl>
+        <dt>GNOME:</dt>
+        <dd>
+            Turn on <strong>Executable as Program</strong> and close the window.
+        </dd>
+        <dt>KDE:</dt>
+        <dd>
+            Open the <strong>Permissions</strong> tab, check <strong>Allow executing file as program</strong>, and click
+            OK.
+        </dd>
+    </dl>
 
-        <p>Then double-click the file to launch the Installer.</p>
-    </Details>
+    <p>Then double-click the file to launch the Installer.</p>
+    <Fragment slot="extra">
+        <Details summary="If you run into a permission issue while installing">
+            <p>Run the installer as root</p>
+            <ul>
+                <li>
+                    Open a terminal and type <strong>sudo</strong>
+                </li>
+                <li>Press space</li>
+                <li>Drag the Installer from your file manager into the terminal and it should insert the filepath</li>
+                <li>Hit enter and type your user password. The typed input may be invisible, that's normal.</li>
+            </ul>
+        </Details>
 
-    <Details summary="If you run into a permission issue while installing">
-        <p>Run the installer as root</p>
-        <ul>
-            <li>
-                Open a terminal and type <strong>sudo</strong>
-            </li>
-            <li>Press space</li>
-            <li>Drag the Installer from your file manager into the terminal and it should insert the filepath</li>
-            <li>Hit enter and type your user password. The typed input may be invisible, that's normal.</li>
-        </ul>
-    </Details>
+        <div>
+            <p>You can also use this one-liner to run the CLI.</p>
 
-    <p>You can also use this one-liner to run the CLI.</p>
+            <CodeBlock code={`sh -c "$(curl -sS ${Astro.url.origin}/install.sh)"`} client:load />
+        </div>
 
-    <CodeBlock code={`sh -c "$(curl -sS ${Astro.url.origin}/install.sh)"`} client:load />
-
-    <Card kind={CardKind.Warning}>
-        <p>Discord installed via snap is not supported. Instead, use one of the following:</p>
-        <ul>
-            <li>
-                <a href="https://flathub.org/apps/details/com.discordapp.Discord">Discord Flatpak</a>
-            </li>
-            <li>
-                <a href="https://discord.com/download">Discord's official .deb package</a>
-            </li>
-        </ul>
-    </Card>
+        <Card kind={CardKind.Warning}>
+            <p>Discord installed via snap is not supported. Instead, use one of the following:</p>
+            <ul>
+                <li>
+                    <a href="https://flathub.org/apps/details/com.discordapp.Discord">Discord Flatpak</a>
+                </li>
+                <li>
+                    <a href="https://discord.com/download">Discord's official .deb package</a>
+                </li>
+            </ul>
+        </Card>
+    </Fragment>
 </Tab>
 
 <style>
-    ul {
-        margin-top: 0;
-        margin-left: 1em;
-        padding: 0;
+    dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem 1.25rem;
+        margin: 1rem 0;
     }
 
-    p {
-        margin-bottom: 0.25em;
+    dt {
+        color: var(--secondary-text);
+        font-weight: var(--fontWeightSemiBold);
+    }
+
+    dd {
+        margin: 0;
     }
 </style>

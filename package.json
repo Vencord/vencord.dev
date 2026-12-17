@@ -9,7 +9,7 @@
         "start": "astro dev",
         "build": "node scripts/generateRedirects.mjs && astro build",
         "preview": "pnpm run build && wrangler dev",
-        "test": "astro check",
+        "test": "astro check && svelte-check --fail-on-warnings",
         "fmt": "oxfmt",
         "fmt:check": "oxfmt --check",
         "astro": "astro",
@@ -32,6 +32,7 @@
         "@astrojs/check": "^0.9.12",
         "@astrojs/compiler-rs": "^0.5.2",
         "oxfmt": "^0.75.0",
+        "svelte-check": "^4.8.1",
         "typescript": "^6.0.3",
         "wrangler": "^4.156.0"
     },

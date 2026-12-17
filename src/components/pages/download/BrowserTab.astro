@@ -6,11 +6,12 @@ import BrowserLogo from "./BrowserLogo.astro";
 import DownloadActions from "./DownloadActions.astro";
 import Tab from "./Tab.astro";
 
-const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "vivaldi"];
+const Chromiums = ["chrome", "edge", "brave", "chromium", "opera", "opera-gx", "vivaldi"];
 ---
 
-<Tab title="Browser">
+<Tab>
     <DownloadActions
+        slot="actions"
         links={[
             {
                 href: CHROME_WEBSTORE_URL,
@@ -26,20 +27,24 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
     />
 
     <Card kind={CardKind.Warning}>
-        <p>The CSS Editor, custom themes and plugins that use external scripts will not work with the Userscript.</p>
+        <p class="warning">
+            The CSS Editor, custom themes and plugins that use external scripts will not work with the Userscript.
+        </p>
     </Card>
 
-    <section class="browser-guide">
-        <h3>How to install</h3>
+    <div class="guide">
+        <h2>How to install</h2>
 
-        <div class="browser-row">
-            <div class="browser-logos">
-                {Chromiums.map(c => (
-                    <BrowserLogo browser={c} />
-                ))}
-            </div>
-            <div class="browser-info">
-                <h4>Chromium-based browsers</h4>
+        <section>
+            <h3>
+                Chromium-based browsers
+                <span class="logos">
+                    {Chromiums.map(browser => (
+                        <BrowserLogo {browser} />
+                    ))}
+                </span>
+            </h3>
+            <div>
                 <p>
                     Install the extension from the <a href={CHROME_WEBSTORE_URL}>Chrome Webstore</a>.
                 </p>
@@ -56,28 +61,26 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
                     prompt you to install it.
                 </p>
             </div>
-        </div>
+        </section>
 
-        <div class="browser-row">
-            <div class="browser-logos">
-                <BrowserLogo browser="firefox" />
-            </div>
-            <div class="browser-info">
-                <h4>Firefox</h4>
-                <ol>
-                    <li>
-                        Install the Tampermonkey extension{" "}
-                        <a href="https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/">
-                            from the Firefox Add-ons store
-                        </a>
-                        . (Other Userscript managers like Violentmonkey are sadly not supported due to a Firefox bug
-                        that only Tampermonkey works around)
-                    </li>
-                    <li>
-                        Open the <a href={USERSCRIPT_URL}>Vencord.user.js</a> link and Tampermonkey should prompt you to
-                        install it
-                    </li>
-                </ol>
+        <section>
+            <h3>
+                <BrowserLogo browser="firefox" decorative /> Firefox
+            </h3>
+            <div>
+                <p>
+                    Install the Tampermonkey extension{" "}
+                    <a href="https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/">
+                        from the Firefox Add-ons store
+                    </a>
+                    . (Other Userscript managers like Violentmonkey are sadly not supported due to a Firefox bug that
+                    only Tampermonkey works around)
+                </p>
+                <p>
+                    Open the <a href={USERSCRIPT_URL}>Vencord.user.js</a> link and Tampermonkey should prompt you to
+                    install it
+                </p>
+
                 <p>
                     Unfortunately, publishing to the Mozilla extension store is a nightmare and forces us to limit
                     Vencord's features due to their strict guidelines. Firefox does not let you install third party
@@ -85,23 +88,22 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
                     possible for us to offer a Firefox extension.
                 </p>
             </div>
-        </div>
+        </section>
 
-        <div class="browser-row">
-            <div class="browser-logos">
-                <BrowserLogo browser="safari" />
-            </div>
-            <div class="browser-info">
-                <h4>Safari</h4>
+        <section>
+            <h3>
+                <BrowserLogo browser="safari" decorative /> Safari
+            </h3>
+            <div>
                 <p>
                     We do not currently support Safari, sorry. Please use a different browser if you are interested in
                     using Vencord Web.
                 </p>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <Card kind={CardKind.Error}>
+    <Card slot="extra" kind={CardKind.Error}>
         <p>
             If the extension is ever broken, please use our <a href="/discord">support channel</a> instead of leaving a
             negative review on the Chrome Web Store. We are likely already working on fixing it, or even just waiting
@@ -116,62 +118,48 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
 </Tab>
 
 <style>
-    .browser-guide {
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-        margin-top: 1.5rem;
+    p.warning {
+        max-width: none;
     }
 
-    h3 {
-        margin: 0;
-        font-size: 1.25em;
-        line-height: 1.4;
+    .guide {
+        margin-top: 2rem;
     }
 
-    .browser-row {
+    section {
         display: grid;
-        grid-template-columns: 10rem minmax(0, 1fr);
-        gap: 1.25rem;
+        grid-template-columns: 16rem minmax(0, 1fr);
+        gap: 2rem;
         align-items: start;
+        padding-top: 0.75rem;
     }
 
-    .browser-row + .browser-row {
-        padding-top: 1.25rem;
+    section + section {
+        margin-top: 1.75rem;
+        padding-top: 1.75rem;
         border-top: 1px solid var(--fg0-muted2);
     }
 
-    .browser-logos {
+    h3 {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        padding-top: 0.1rem;
-    }
-
-    .browser-info h4 {
-        margin: 0 0 0.25rem;
-        font-size: 1em;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        color: var(--fg1);
+        font-size: 1.125rem;
         line-height: 1.4;
     }
 
-    .browser-info p {
-        margin-top: 0;
-        margin-bottom: 0.75rem;
+    .logos {
+        display: flex;
+        gap: 0.625rem;
     }
 
-    .browser-info p:last-child {
-        margin-bottom: 0;
-    }
-
-    ol {
-        margin: 0 0 0.75rem;
-        padding-left: 1.25rem;
-    }
-
-    @media screen and (max-width: 600px) {
-        .browser-row {
+    @media (max-width: 46rem) {
+        section {
             grid-template-columns: 1fr;
-            gap: 0.75rem;
+            gap: 1rem;
         }
     }
 </style>

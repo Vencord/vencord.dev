@@ -11,18 +11,19 @@ const plugins = (await fetchPlugins())
 ---
 
 <Layout
+    wide
     title="Plugins"
     description={`Browse our list of ${plugins.length} Vencord plugins`}
     breadcrumbs={[["Plugins", "/plugins"]]}
 >
-    <div class="container">
+    <main>
         <h1 class="p-page-title">Plugins</h1>
         <p class="p-subtitle">
             We have {plugins.length} plugins available for you to use immediately, with more being made every day.
         </p>
 
         <PluginsList {plugins} client:load />
-    </div>
+    </main>
 </Layout>
 
 <style>
@@ -30,8 +31,7 @@ const plugins = (await fetchPlugins())
         color: var(--accentBlue);
     }
 
-    .container {
-        display: flex;
-        flex-direction: column;
+    p {
+        margin-bottom: 0;
     }
 </style>
