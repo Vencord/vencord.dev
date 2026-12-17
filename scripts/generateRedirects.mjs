@@ -8,6 +8,8 @@ const BaseRedirects = {
     "/x": "https://x.com/vencordapp",
     "/install": "/download",
     "/faq": "/support",
+    "/cloud/gdpr": "/privacy",
+    "/gdpr": "/privacy",
     "/plugins.json": "https://raw.githubusercontent.com/Vencord/builds/main/plugins.json",
     "/plugin-readmes.json": "https://raw.githubusercontent.com/Vencord/builds/main/plugin-readmes.json",
     "/donate": "https://github.com/sponsors/Vendicated",

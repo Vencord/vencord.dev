@@ -1,0 +1,247 @@
+---
+export const prerender = true;
+
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+    title="Privacy Policy"
+    description="How vencord.dev and Vencloud use personal data, how long we keep it and how to exercise your rights."
+    breadcrumbs={[["Privacy", "/privacy/"]]}
+>
+    <h1 class="p-page-title">Vencord Privacy Policy</h1>
+    <p class="p-subtitle">Last Updated: 17/12/2026</p>
+
+    <p id="intro">
+        Vencord is the data controller for this website and the official Vencloud service at api.vencord.dev. For
+        privacy questions or requests, please email <a href="mailto:privacy@vencord.dev">privacy@vencord.dev</a>.
+    </p>
+
+    <nav aria-label="Privacy policy sections">
+        <ol>
+            <li>
+                <a href="#website">When you visit vencord.dev</a>
+            </li>
+            <li>
+                <a href="#information-stored">What Vencloud stores</a>
+            </li>
+            <li>
+                <a href="#usage">How we use Cloud data</a>
+            </li>
+            <li>
+                <a href="#retention">Cloud data retention and deletion</a>
+            </li>
+            <li>
+                <a href="#transfers">International transfers</a>
+            </li>
+            <li>
+                <a href="#rights">Your rights</a>
+            </li>
+            <li>
+                <a href="#objection">Your right to object</a>
+            </li>
+            <li>
+                <a href="#changes">Changes to this policy</a>
+            </li>
+        </ol>
+    </nav>
+
+    <section id="website">
+        <h2>
+            <a href="#website">When you visit vencord.dev</a>
+        </h2>
+        <p>
+            This website is hosted on Cloudflare Workers. Cloudflare processes your IP address, the requested URL and
+            browser headers to serve content and protect against attacks. We don't use analytics scripts.
+        </p>
+        <p>
+            We use <a href="https://developers.cloudflare.com/workers/observability/logs/workers-logs/">Workers Logs</a>{" "}
+            to diagnose errors. Logs may include your IP address, the request URL, request headers, response status, and
+            current time time. Cloudflare keeps these logs for seven days.
+        </p>
+        <p>
+            Some pages on this website load content like images from GitHub. Your IP address and request headers are
+            sent to GitHub when requesting this content.
+        </p>
+        <p>
+            We process the aforementioned data on the basis of our legitimate interests in delivering you the content
+            you request and keeping our site secure and available.
+        </p>
+        <p>
+            The current colour scheme and selected download platform are saved locally in your browser storage until you
+            change them or clear the site's data.
+        </p>
+    </section>
+
+    <section id="information-stored">
+        <h2>
+            <a href="#information-stored">What Vencloud stores</a>
+        </h2>
+        <p>
+            Vencloud is an optional service, which is off by default. These terms only apply if you use our official
+            service. If you change to a different server, its operator's privacy policy will apply.
+        </p>
+        <p>
+            <strong>Sign-in.</strong> When you log in to Vencloud, we use a temporary code and access token obtained
+            from Discord to authorise you. We then generate a unique cloud access key and a hash of your user id so we
+            can identify you. Both are also stored locally in Discord and sent to our server with each request you make.
+        </p>
+        <p>
+            <strong>Settings Sync.</strong> If you enable sync and upload your settings, we store the uploaded Vencord
+            settings, including plugin settings and Quick CSS, alongside the upload time. This allows your devices to
+            check for settings updates.
+        </p>
+    </section>
+
+    <section id="usage">
+        <h2>
+            <a href="#usage">How we use Cloud data</a>
+        </h2>
+        <p>
+            You're under no legal obligation to share your data with us. We need your Discord ID to provide a Cloud
+            account and a copy of your settings to sync them between your devices. We only process this data to fulfil
+            our agreement with you for the features you enable.
+        </p>
+        <p>
+            Our server is located in the EU. To handle each request, the server processes your IP address and request
+            details. We don't retain request logs.
+        </p>
+        <p>
+            We back up the Cloud database daily to protect your data from loss due to server failures or other issues.
+        </p>
+        <p>
+            We don't knowingly collect data from children under the age of 13. If you think your child has shared
+            personal data with us, please contact us so we can investigate and remove it.
+        </p>
+    </section>
+
+    <section id="retention">
+        <h2>
+            <a href="#retention">Cloud data retention and deletion</a>
+        </h2>
+        <p>
+            We keep your Cloud account until you delete it and your latest settings until you replace or delete them.
+            Turning off sync or Cloud integrations does not automatically delete your existing data from the Cloud.
+        </p>
+        <p>
+            You'll find the following two options under <strong>Reset Cloud Data</strong> in Vencord's Cloud settings
+            UI.
+        </p>
+        <ul>
+            <li>
+                <strong>Delete Settings from Cloud:</strong> removes your saved settings and upload time.
+            </li>
+            <li>
+                <strong>Delete your Cloud Account:</strong> removes both the settings and your Cloud access key.
+            </li>
+        </ul>
+        <p>
+            These controls remove your data from our live database. If you aren't able to use these controls, you can
+            also request deletion by sending an email to <a href="mailto:privacy@vencord.dev">privacy@vencord.dev</a>.
+        </p>
+        <p>
+            Our backups are kept for <strong>up to 30 days</strong>. They contain all data stored in our Cloud. It is
+            not feasible for us to remove individual entries from these backups, so your data may still be included in
+            backups even after deletion, until those backups expire.
+        </p>
+    </section>
+
+    <section id="transfers">
+        <h2>
+            <a href="#transfers">International transfers</a>
+        </h2>
+        <p>
+            We mirror encrypted backups to Discord's CDN. Discord is not able to access the data, since they don't have
+            the decryption key.
+        </p>
+        <p>
+            Your data may be transferred outside of the European Economic Area, including to the US. These transfers may
+            be covered by the EU-US Data Privacy Framework or EU standard contractual clauses. For more information, see
+            the privacy policies of <a href="https://www.cloudflare.com/trust-hub/gdpr/">Cloudflare</a>,{" "}
+            <a href="https://discord.com/privacy">Discord</a> and{" "}
+            <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+                GitHub
+            </a>
+            .
+        </p>
+    </section>
+
+    <section id="rights">
+        <h2>
+            <a href="#rights">Exercising your rights</a>
+        </h2>
+        <p>
+            If you are located in certain regions like the European Union, you have the following rights. To exercise
+            them, please reach out <a href="mailto:privacy@vencord.dev">privacy@vencord.dev</a>.
+        </p>
+        <ul>
+            <li>Right to access your personal data</li>
+            <li>Right to correct your personal data if it is incorrect or incomplete</li>
+            <li>Right to erase your personal data or limit our processing of it</li>
+            <li>
+                Right to portability of your personal data. This means you can receive your data in a structured,
+                machine-readable format and transfer it to another provider where technically feasible.
+            </li>
+            <li>Right to object to the processing of your data</li>
+            <li>Right to withdraw consent at any time if processing is based on consent</li>
+        </ul>
+        <p>We don't use automated decisions or profiling that have legal or similarly significant effects on you.</p>
+        <p>
+            If you contact us, we'll respond within one month and keep your email address and messages for as long as
+            needed to resolve your request and show we've met our legal obligations under the GDPR. We may have to ask
+            for information to verify your identity.
+        </p>
+        <p>
+            You may file a complaint with the relevant
+            <a href="https://www.edpb.europa.eu/contact/contact-dpas_en">data protection authority</a>
+        </p>
+    </section>
+
+    <section id="objection">
+        <h2>
+            <a href="#objection">Your right to object</a>
+        </h2>
+        <p>
+            You can object to processing of your data based on legitimate interests at any time, by sending an Email to{" "}
+            <a href="mailto:privacy@vencord.dev">privacy@vencord.dev</a> and explaining your circumstances. We'll stop
+            processing your data unless we need it for compelling legitimate grounds or to comply with legal
+            obligations.
+        </p>
+    </section>
+
+    <section id="changes">
+        <h2>
+            <a href="#changes">Changes to this policy</a>
+        </h2>
+        <p>
+            Any changes to this policy will be announced in the announcements channel of our{" "}
+            <a href="/discord">Discord server</a>. We'll also update the "Last Updated" date at the top of this page.
+        </p>
+    </section>
+</Layout>
+
+<style>
+    h1 {
+        color: var(--accentYellow);
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        line-height: 1.3;
+    }
+
+    h2 a {
+        text-decoration: none;
+        color: unset;
+    }
+
+    h2 a::before {
+        content: "# ";
+        transition: 150ms color ease;
+        color: var(--grey1);
+    }
+
+    section:target h2 a::before {
+        color: var(--fg0);
+    }
+</style>
