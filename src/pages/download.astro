@@ -75,17 +75,15 @@ const downloads = [
         ]
     }}
 >
-    <main>
-        <h1 class="p-page-title">Download Vencord</h1>
-        <p class="p-subtitle">Choose your platform to see installation instructions.</p>
+    <h1 class="p-page-title">Download Vencord</h1>
+    <p class="p-subtitle">Choose your platform to see installation instructions.</p>
 
-        <DownloadTabs client:load>
-            <WindowsTab slot="windowsTab" />
-            <LinuxTab slot="linuxTab" />
-            <MacTab slot="macTab" />
-            <BrowserTab slot="browserTab" />
-        </DownloadTabs>
-    </main>
+    <DownloadTabs client:load>
+        <WindowsTab slot="windowsTab" />
+        <LinuxTab slot="linuxTab" />
+        <MacTab slot="macTab" />
+        <BrowserTab slot="browserTab" />
+    </DownloadTabs>
 </Layout>
 
 <style>

@@ -44,6 +44,7 @@
           })();
 
     let selected = $state(initialValue);
+    const tabs: Record<string, HTMLButtonElement> = {};
 
     onMount(() => {
         history.replaceState(history.state, "", "#" + selected.toLowerCase());
@@ -55,24 +56,71 @@
 
     function onNavigate() {
         const match = normalizePlatform(location.hash.slice(1));
-        if (match) {
-            selected = match;
+        if (!match || match === selected) {
+            return;
         }
+
+        const focus = document.activeElement;
+        if (focus === tabs[selected] || focus?.closest('[role="tabpanel"]')) {
+            tabs[match].focus();
+        }
+        selected = match;
+    }
+
+    function selectPlatform(label: string) {
+        if (selected === label) {
+            return;
+        }
+
+        selected = label;
+        history.pushState(null, "", "#" + label.toLowerCase());
+    }
+
+    function handleKey(event: KeyboardEvent, index: number) {
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        const count = options.length;
+        let next: number;
+        switch (event.key) {
+            case "ArrowLeft":
+                next = (index + count - 1) % count;
+                break;
+            case "ArrowRight":
+                next = (index + 1) % count;
+                break;
+            case "Home":
+                next = 0;
+                break;
+            case "End":
+                next = count - 1;
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+        const { label } = options[next];
+        selectPlatform(label);
+        tabs[label].focus();
     }
 </script>
 
 <svelte:window onhashchange={onNavigate} />
 
-<div class="platforms" role="radiogroup" aria-label="Platform">
-    {#each options as { label, accent }}
-        <label style:--platform-color={accent}>
-            <input
-                type="radio"
-                name="os"
-                bind:group={selected}
-                value={label}
-                onchange={() => history.pushState(null, "", "#" + label.toLowerCase())}
-            />
+<div class="platforms" role="tablist" aria-label="Platform">
+    {#each options as { label, accent }, index}
+        <button
+            bind:this={tabs[label]}
+            role="tab"
+            id="tab-{label}"
+            aria-controls="panel-{label}"
+            aria-selected={selected === label}
+            style:--platform-color={accent}
+            onclick={() => selectPlatform(label)}
+            onkeydown={event => handleKey(event, index)}
+        >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 {#if label === "Windows"}
                     <path
@@ -96,14 +144,21 @@
                 {/if}
             </svg>
             {label}
-        </label>
+        </button>
     {/each}
 </div>
 
 {#each options as { label, accent, render }}
-    <section data-platform={label} aria-label={label} style:--platform-color={accent}>
+    <div
+        role="tabpanel"
+        id="panel-{label}"
+        aria-labelledby="tab-{label}"
+        hidden={selected !== label}
+        style:--platform-color={accent}
+    >
+        <h2 class="visually-hidden">{label}</h2>
         {@render render!()}
-    </section>
+    </div>
 {/each}
 
 <style>
@@ -113,60 +168,89 @@
         border-bottom: 1px solid var(--fg0-muted2);
     }
 
-    label,
-    section {
+    button,
+    [role="tabpanel"] {
         --platform-accent: light-dark(color-mix(in srgb, var(--platform-color) 82%, black), var(--platform-color));
     }
 
-    label {
+    button {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 0.625rem;
         padding: 1.125rem 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
         font-weight: var(--fontWeightSemiBold);
         cursor: pointer;
         user-select: none;
     }
 
-    label:hover,
-    label:has(:checked) {
+    button:hover,
+    button[aria-selected="true"] {
         color: var(--platform-accent);
     }
 
-    label:has(:checked) {
-        box-shadow: inset 0 -3px currentColor;
+    button[aria-selected="true"] {
+        position: relative;
     }
 
-    label:has(:focus-visible) {
+    button[aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-bottom: 3px solid currentColor;
+    }
+
+    button:focus-visible {
         outline: 2px solid var(--platform-accent);
         outline-offset: -4px;
-    }
-
-    input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
     }
 
     svg {
         width: 1.5rem;
     }
 
-    section {
-        display: none;
+    [role="tabpanel"] {
         padding-top: 1.75rem;
     }
 
-    .platforms:has([value="Windows"]:checked) ~ [data-platform="Windows"],
-    .platforms:has([value="Linux"]:checked) ~ [data-platform="Linux"],
-    .platforms:has([value="macOS"]:checked) ~ [data-platform="macOS"],
-    .platforms:has([value="Browser"]:checked) ~ [data-platform="Browser"] {
-        display: block;
+    h2 {
+        margin: 0;
+    }
+
+    @media (scripting: none) {
+        .platforms {
+            display: none;
+        }
+
+        [role="tabpanel"] {
+            display: block;
+            padding-top: 0.75rem;
+        }
+
+        [role="tabpanel"] + [role="tabpanel"] {
+            margin-top: 2.5rem;
+            border-top: 1px solid var(--fg0-muted);
+            padding-top: 2rem;
+        }
+
+        h2 {
+            position: static;
+            width: auto;
+            height: auto;
+            clip-path: none;
+            margin-bottom: 1.25rem;
+            font-size: 1.75rem;
+            line-height: 1.25;
+            color: var(--platform-accent);
+        }
     }
 
     @media (max-width: 40rem) {
-        label {
+        button {
             flex-direction: column;
             gap: 0.375rem;
             padding: 0.875rem 0;

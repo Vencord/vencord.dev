@@ -1,28 +1,30 @@
 <script lang="ts">
     export let code: string;
 
-    let didCopy = false;
+    let status: "copied" | "failed" | undefined;
     let codeElement: HTMLElement;
 
     async function copyCode() {
         try {
             await navigator.clipboard.writeText(code);
-            didCopy = true;
-            setTimeout(() => {
-                didCopy = false;
-            }, 2000);
+            status = "copied";
         } catch {
             window.getSelection()?.selectAllChildren(codeElement);
+            status = "failed";
         }
+
+        setTimeout(() => {
+            status = undefined;
+        }, 2000);
     }
 </script>
 
 <div>
     <pre><code bind:this={codeElement}>{code}</code></pre>
 
-    <button on:click={copyCode}>
-        <svg height="24" viewBox="0 -960 960 960" width="24">
-            {#if !didCopy}
+    <button on:click={copyCode} aria-label="Copy to clipboard">
+        <svg height="24" viewBox="0 -960 960 960" width="24" aria-hidden="true">
+            {#if status !== "copied"}
                 <title>Copy to Clipboard</title>
                 <path
                     fill="currentColor"
@@ -34,6 +36,13 @@
             {/if}
         </svg>
     </button>
+    <span role="status" class="visually-hidden">
+        {#if status === "copied"}
+            Code copied to clipboard.
+        {:else if status === "failed"}
+            Copy failed. Code selected for manual copying.
+        {/if}
+    </span>
 </div>
 
 <style>
@@ -69,5 +78,11 @@
 
     button:is(:hover, :focus-visible) {
         background: var(--bgVisualBlue);
+    }
+
+    @media (scripting: none) {
+        button {
+            display: none;
+        }
     }
 </style>

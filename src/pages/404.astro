@@ -6,7 +6,7 @@ import Layout from "@layouts/Layout.astro";
 
 <Layout title="404" description="Uh oh" opengraph={false}>
     <div>
-        <img src="/assets/oneko-jump.png" aria-hidden="true" />
+        <img src="/assets/oneko-jump.png" alt="" />
         <h1>404</h1>
         <p class="light">it's dark here...</p>
         <p class="dark">are you lost?</p>
@@ -29,10 +29,6 @@ import Layout from "@layouts/Layout.astro";
         justify-content: center;
     }
 
-    body {
-        background-color: #141617;
-    }
-
     h1,
     p,
     a {
@@ -41,7 +37,7 @@ import Layout from "@layouts/Layout.astro";
     }
 
     h1 {
-        color: white;
+        color: var(--fg1);
         font-size: 6em;
         margin-bottom: -0.5em;
     }
@@ -58,7 +54,7 @@ import Layout from "@layouts/Layout.astro";
     }
 
     p {
-        color: #ea6962;
+        color: var(--accentRed);
     }
 
     @media (prefers-color-scheme: dark) {

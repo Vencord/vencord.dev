@@ -33,17 +33,17 @@ const Chromiums = ["chrome", "edge", "brave", "chromium", "opera", "opera-gx", "
     </Card>
 
     <div class="guide">
-        <h2>How to install</h2>
+        <h3>How to install</h3>
 
         <section>
-            <h3>
+            <h4>
                 Chromium-based browsers
                 <span class="logos">
                     {Chromiums.map(browser => (
                         <BrowserLogo {browser} />
                     ))}
                 </span>
-            </h3>
+            </h4>
             <div>
                 <p>
                     Install the extension from the <a href={CHROME_WEBSTORE_URL}>Chrome Webstore</a>.
@@ -64,9 +64,9 @@ const Chromiums = ["chrome", "edge", "brave", "chromium", "opera", "opera-gx", "
         </section>
 
         <section>
-            <h3>
+            <h4>
                 <BrowserLogo browser="firefox" decorative /> Firefox
-            </h3>
+            </h4>
             <div>
                 <p>
                     Install the Tampermonkey extension{" "}
@@ -91,9 +91,9 @@ const Chromiums = ["chrome", "edge", "brave", "chromium", "opera", "opera-gx", "
         </section>
 
         <section>
-            <h3>
+            <h4>
                 <BrowserLogo browser="safari" decorative /> Safari
-            </h3>
+            </h4>
             <div>
                 <p>
                     We do not currently support Safari, sorry. Please use a different browser if you are interested in
@@ -140,7 +140,7 @@ const Chromiums = ["chrome", "edge", "brave", "chromium", "opera", "opera-gx", "
         border-top: 1px solid var(--fg0-muted2);
     }
 
-    h3 {
+    h4 {
         display: flex;
         flex-wrap: wrap;
         align-items: center;

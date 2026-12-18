@@ -16,6 +16,7 @@
 
     const categories = $derived([...new Set(plugins.flatMap(plugin => plugin.tags))].sort());
 
+    let searchInput: HTMLInputElement;
     let search = $state("");
     let category = $state("");
     let platform = $state("");
@@ -39,6 +40,7 @@
         updateSearch("");
         category = "";
         platform = "";
+        searchInput.focus();
     }
 
     const query = $derived(search.trim().toLowerCase());
@@ -88,6 +90,7 @@
             <path d="m15 15 6 6" />
         </svg>
         <input
+            bind:this={searchInput}
             type="search"
             placeholder="Search by Name, Author or Description..."
             aria-label="Search plugins by name, author, description or tag"
@@ -96,7 +99,13 @@
         />
     </label>
 
-    <button class="toggle" aria-expanded={showFilters} aria-label="Filter" onclick={() => (showFilters = !showFilters)}>
+    <button
+        class="toggle"
+        aria-expanded={showFilters}
+        aria-controls="plugin-filters"
+        aria-label={filterCount ? `Filter plugins, ${filterCount} active` : "Filter plugins"}
+        onclick={() => (showFilters = !showFilters)}
+    >
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
             <circle cx="8.5" cy="7" r="2.5" />
@@ -105,7 +114,7 @@
         {#if filterCount}{filterCount}{/if}
     </button>
 
-    <div class="options" class:expanded={showFilters}>
+    <div id="plugin-filters" class="options" class:expanded={showFilters}>
         <div class="dropdown">
             <PluginFilter label="Category" placeholder="All categories" options={categories} bind:value={category} />
         </div>
@@ -121,12 +130,12 @@
     </div>
 </div>
 
-{#if query || filterCount}
-    <div class="results">
-        <span role="status">{filteredPlugins.length} of {plugins.length} plugins</span>
+<div class="results" class:visually-hidden={!query && !filterCount}>
+    <span role="status">{filteredPlugins.length} of {plugins.length} plugins</span>
+    {#if query || filterCount}
         <button onclick={resetFilters}>Clear filters</button>
-    </div>
-{/if}
+    {/if}
+</div>
 
 <div class="plugins-grid">
     {#each filteredPlugins as plugin (plugin.name)}

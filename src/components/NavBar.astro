@@ -11,19 +11,21 @@ const navLinks = {
 const page = Astro.url.pathname.split("/")[1];
 ---
 
-<nav>
+<nav aria-label="Main">
     <div class="nav-content page-width">
-        <div id="logo">
-            <a href="/" id="title">
-                <OptimizedImage src="/assets/logo-nav" id="logo-img" alt="Vencord Home" />
-                <div id="oneko" aria-hidden="true"></div>
-            </a>
-        </div>
+        <a href="/" id="title">
+            <OptimizedImage src="/assets/logo-nav" id="logo-img" alt="Vencord Home" />
+            <span id="oneko" aria-hidden="true"></span>
+        </a>
         <div id="btns" class="p-label-m">
             <ul id="right">
                 {Object.entries(navLinks).map(([link, [display, color]]) => (
                     <li>
-                        <a href={`/${link}`} style={`--accent:var(--${color})`} class:list={{ active: page === link }}>
+                        <a
+                            href={`/${link}`}
+                            style={`--accent:var(--${color})`}
+                            aria-current={page === link ? "page" : undefined}
+                        >
                             {display}
                         </a>
                     </li>
@@ -61,7 +63,7 @@ const page = Astro.url.pathname.split("/")[1];
 
     ul {
         list-style-type: none;
-        overflow: hidden;
+        display: flex;
         padding: 0;
     }
 
@@ -69,49 +71,38 @@ const page = Astro.url.pathname.split("/")[1];
         flex: 1;
     }
 
-    img {
-        vertical-align: middle;
-    }
-
-    li {
-        float: left;
-    }
-
     a {
         text-decoration: none;
         text-align: center;
-        padding: 0.5em;
-        color: var(--fg0) !important;
+        padding-inline: 0.5em;
+        color: var(--fg0);
         transition: 0.15s ease;
         transition-property: color, text-decoration;
     }
 
-    .active {
-        color: var(--accent) !important;
+    li a {
+        display: block;
     }
 
-    a:not(#title):where(:hover, :focus) {
+    li a:is(:hover, :focus-visible, [aria-current]) {
         text-decoration: underline;
         text-decoration-thickness: 2px;
-        outline: none;
-        color: var(--accent);
+        text-underline-offset: 0.2em;
+        color: light-dark(color-mix(in srgb, var(--accent) 70%, var(--fg1)), var(--accent));
     }
 
-    #logo {
-        position: relative;
+    #title {
+        display: flex;
+        align-items: center;
     }
 
     #logo-img {
+        display: block;
         height: 27px;
     }
 
     #oneko {
-        position: absolute;
-
-        top: -3px;
-        right: -20px;
-
-        display: inline-block;
+        margin-left: -4px;
         width: 32px;
         height: 32px;
         image-rendering: pixelated;
@@ -143,14 +134,12 @@ const page = Astro.url.pathname.split("/")[1];
         }
 
         ul {
-            display: flex;
             flex-wrap: wrap;
             justify-content: center;
             margin: 0.25rem 0;
         }
 
         li a {
-            display: block;
             padding: 0.75em 0.55em;
         }
     }

@@ -127,17 +127,26 @@ if (Astro.url.pathname === "/") {
             if (options.includes(theme)) document.body.classList.add(theme);
         </script>
 
+        <a class="skip-link" href="#main-content">
+            Skip to main content
+        </a>
         <NavBar />
 
-        <div class:list={["page-width", { wide: Astro.props.wide }]}>
+        <main id="main-content" tabindex="-1" class:list={["page-width", { wide: Astro.props.wide }]}>
             <slot />
-        </div>
+        </main>
 
         <Footer />
     </body>
 </html>
 
 <script>
+    // Download and plugin search use the URL hash for their own state.
+    document.querySelector(".skip-link")!.addEventListener("click", event => {
+        event.preventDefault();
+        document.getElementById("main-content")!.focus();
+    });
+
     const redirects = {
         slop: "https://slop-vencord-site.vendicated.workers.dev",
         betterdiscord: "https://vencord.betterdiscord.app/"
@@ -148,11 +157,12 @@ if (Astro.url.pathname === "/") {
     document.addEventListener("keydown", event => {
         const { target, key } = event;
         if (
+            event.defaultPrevented ||
             event.ctrlKey ||
             event.altKey ||
             event.metaKey ||
             key.length !== 1 ||
-            (target instanceof HTMLElement && (target.matches("input, textarea") || target.isContentEditable))
+            (target instanceof HTMLElement && (target.matches("input, textarea, button") || target.isContentEditable))
         ) {
             recentKeys = "";
             return;
@@ -203,8 +213,8 @@ if (Astro.url.pathname === "/") {
         --light-accentOrange: #c35e0a;
         --light-accentYellow: #b47109;
         --light-accentGreen: #6c782e;
-        --light-accentAqua: #4c7a5d;
-        --light-accentBlue: #45707a;
+        --light-accentAqua: #457255;
+        --light-accentBlue: #3e6872;
         --light-accentPurple: #945e80;
 
         --light-accentPurpleRgb: 148, 94, 128; /* why? */
@@ -261,20 +271,6 @@ if (Astro.url.pathname === "/") {
         --dark-grey0: #7c6f64;
         --dark-grey1: #928374;
         --dark-grey2: #a89984;
-
-        /* Astro Code Colors */
-
-        --astro-code-color-text: var(--fg0);
-        --astro-code-color-background: var(--bg0);
-        --astro-code-token-constant: var(--accentAqua);
-        --astro-code-token-string: var(--accentYellow);
-        --astro-code-token-string-expression: var(--accentYellow);
-        --astro-code-token-comment: var(--grey1);
-        --astro-code-token-keyword: var(--accentOrange);
-        --astro-code-token-parameter: var(--accentBlue);
-        --astro-code-token-function: var(--accentGreen);
-        --astro-code-token-punctuation: var(--fg0);
-        --astro-code-token-link: var(--accentBlue);
 
         /* Border Radius */
         --border-xl: 20px;
@@ -444,6 +440,7 @@ if (Astro.url.pathname === "/") {
     }
 
     html {
+        scroll-padding-top: 5rem;
         font-family: Inter, system-ui, sans-serif;
         font-weight: var(--fontWeightRegular);
         line-height: 1.5;
@@ -466,19 +463,53 @@ if (Astro.url.pathname === "/") {
         color: var(--fg0);
     }
 
-    div {
+    @media (max-width: 600px) {
+        html {
+            scroll-padding-top: 7rem;
+        }
+    }
+
+    .skip-link {
+        position: fixed;
+        top: 0.5rem;
+        left: 0.5rem;
+        z-index: 1000;
+        padding: 0.75rem 1rem;
+        border-radius: var(--border-sm);
+        background: var(--bg0);
+    }
+
+    .skip-link:not(:focus) {
+        transform: translateY(-150%);
+    }
+
+    main {
         margin-block: 2em;
         height: 100%;
         flex: 1;
         position: relative;
     }
 
-    div:not(.wide) {
+    main:not(.wide) {
         --page-margin: max(5vw, (100vw - 60rem) / 2);
     }
 </style>
 
 <style is:global>
+    :focus-visible {
+        outline: 2px solid var(--accentBlue);
+        outline-offset: 3px;
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .page-width {
         /* Let the scrollbar take space from the right margin without recentering the page. */
         margin-inline: var(--page-margin) max(0px, var(--page-margin) - var(--scrollbar-width));
@@ -491,6 +522,20 @@ if (Astro.url.pathname === "/") {
     ::selection {
         background-color: var(--fg0);
         color: var(--bg1);
+    }
+
+    .astro-code {
+        --astro-code-foreground: var(--fg0);
+        --astro-code-background: var(--bg0);
+        --astro-code-token-constant: var(--accentAqua);
+        --astro-code-token-string: color-mix(in srgb, var(--accentYellow) 70%, var(--fg1));
+        --astro-code-token-string-expression: var(--astro-code-token-string);
+        --astro-code-token-comment: var(--secondary-text);
+        --astro-code-token-keyword: color-mix(in srgb, var(--accentOrange) 75%, var(--fg1));
+        --astro-code-token-parameter: var(--accentBlue);
+        --astro-code-token-function: color-mix(in srgb, var(--accentGreen) 90%, var(--fg1));
+        --astro-code-token-punctuation: var(--fg0);
+        --astro-code-token-link: var(--accentBlue);
     }
 
     pre code {
@@ -507,7 +552,7 @@ if (Astro.url.pathname === "/") {
         margin-right: 1.5rem;
         text-align: right;
 
-        color: var(--grey0);
+        color: var(--secondary-text);
     }
 
     a {
@@ -516,6 +561,6 @@ if (Astro.url.pathname === "/") {
 
     mark {
         background: var(--accentPurple);
-        color: var(--bg1);
+        color: var(--bg0);
     }
 </style>

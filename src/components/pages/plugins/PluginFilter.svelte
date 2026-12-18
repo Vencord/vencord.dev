@@ -132,7 +132,6 @@
     .trigger {
         height: 100%;
         padding: 0 1.25rem 0 1rem;
-        outline: none;
     }
 
     .trigger:is(:hover, .active, [aria-expanded="true"]) {
@@ -140,8 +139,8 @@
     }
 
     .trigger:focus-visible {
-        text-decoration: underline;
-        text-underline-offset: 0.3em;
+        outline-offset: -3px;
+        border-radius: var(--border-sm);
     }
 
     .trigger::after {
@@ -180,6 +179,8 @@
 
     .highlighted {
         background: var(--bg3);
+        outline: 2px solid var(--accentBlue);
+        outline-offset: -2px;
     }
 
     [aria-selected="true"] {

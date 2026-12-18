@@ -49,12 +49,9 @@
 
 <style>
     button {
-        all: unset;
+        background: none;
+        border: none;
+        padding: 0;
         cursor: pointer;
-    }
-    button:focus-visible {
-        /* Should stylize this to be less ugly,
-           along with other elements - Tyler */
-        outline: auto;
     }
 </style>

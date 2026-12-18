@@ -27,7 +27,7 @@ avatarUrl.searchParams.set("size", "64");
         <span>{owner.login}</span>
     </div>
 
-    <h3>{name}</h3>
+    <h2>{name}</h2>
     <span class="description">{description}</span>
 
     <div class="info">
@@ -36,15 +36,18 @@ avatarUrl.searchParams.set("size", "64");
         </span>
         <div class="stars">
             <Star />
-            <span>{stars}</span>
+            <span>
+                {stars}
+                <span class="visually-hidden"> stars</span>
+            </span>
         </div>
     </div>
 </a>
 
 <style>
     a {
-        all: unset;
-        cursor: pointer;
+        color: inherit;
+        text-decoration: none;
 
         position: relative;
         background: var(--bg4);
@@ -60,7 +63,7 @@ avatarUrl.searchParams.set("size", "64");
         box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
     }
 
-    h3 {
+    h2 {
         margin: 0;
         font-size: 1.25em;
         line-height: 1.25em;

@@ -45,7 +45,9 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
 <Layout wide description="Vencord is the cutest modification for Discord">
     <header>
         <section class="tagline">
-            <OptimizedImage id="cute-logo" src="/assets/cute-logo" alt="Vencord cute wordmark" />
+            <h1>
+                <OptimizedImage id="cute-logo" src="/assets/cute-logo" alt="Vencord" />
+            </h1>
             <h2>The cutest Discord client mod</h2>
         </section>
 
@@ -102,18 +104,15 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
         margin-bottom: 1em;
     }
 
-    h1,
-    h2 {
-        line-height: 1 !important;
-        margin: 0.5rem !important;
-        text-align: center;
-    }
-
     h1 {
-        color: var(--accentPurple);
+        margin: 0;
+        line-height: 0;
     }
 
     h2 {
+        line-height: 1;
+        margin: 0.5rem;
+        text-align: center;
         color: var(--grey2);
         font-size: clamp(1.625rem, 7vw, 2.25rem);
         text-wrap: balance;
@@ -135,12 +134,11 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
     }
 
     .main-btn:hover {
-        background-color: rgba(var(--accentPurpleRgb), 0.8);
+        background-color: color-mix(in srgb, var(--accentPurple) 85%, var(--fg1));
     }
 
     .main-btn:active {
-        background-color: rgba(var(--accentPurpleRgb), 0.9);
-        outline: none;
+        background-color: color-mix(in srgb, var(--accentPurple) 75%, var(--fg1));
     }
 
     .features {
