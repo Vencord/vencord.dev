@@ -17,7 +17,7 @@ const avatarUrl = new URL(owner.avatar_url);
 avatarUrl.searchParams.set("size", "64");
 ---
 
-<a href={html_url}>
+<a class="card-link" href={html_url}>
     <span class="open-external">
         <OpenExternalIcon />
     </span>
@@ -55,12 +55,6 @@ avatarUrl.searchParams.set("size", "64");
         padding: 1em;
         border-radius: var(--border-lg);
         display: grid;
-
-        transition: 200ms box-shadow cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-
-    a:is(:hover, :active) {
-        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
     }
 
     h2 {

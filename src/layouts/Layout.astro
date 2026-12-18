@@ -559,6 +559,31 @@ if (Astro.url.pathname === "/") {
         color: var(--accentBlue);
     }
 
+    @media not (pointer: coarse) {
+        .card-link:hover {
+            box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .card-link {
+                transition:
+                    transform 150ms ease-out,
+                    box-shadow 150ms ease-out;
+            }
+
+            .card-link:hover {
+                transform: translateY(-2px);
+            }
+
+            /* Keep the bottom edge clickable while the card lifts. */
+            .card-link:hover::after {
+                content: "";
+                position: absolute;
+                inset: 100% 0 -2px;
+            }
+        }
+    }
+
     mark {
         background: var(--accentPurple);
         color: var(--bg0);

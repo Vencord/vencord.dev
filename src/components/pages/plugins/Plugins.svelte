@@ -140,7 +140,7 @@
 <div class="plugins-grid">
     {#each filteredPlugins as plugin (plugin.name)}
         {@const authors = plugin.authors.map(author => author.name).join(", ")}
-        <a href={`/plugins/${encodeURIComponent(plugin.name)}`}>
+        <a class="card-link" href={`/plugins/${encodeURIComponent(plugin.name)}`}>
             <h2>{@render highlight(plugin.name, true)}</h2>
             <PluginTags tags={plugin.tags} {query} />
             <p>{@render highlight(plugin.description)}</p>
@@ -278,31 +278,6 @@
         color: var(--fg0);
         text-decoration: none;
         overflow-wrap: anywhere;
-    }
-
-    @media not (pointer: coarse) {
-        a:hover {
-            box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            a {
-                transition:
-                    transform 150ms ease-out,
-                    box-shadow 150ms ease-out;
-            }
-
-            a:hover {
-                transform: translateY(-2px);
-            }
-
-            /* Keep the bottom edge clickable while the card lifts. */
-            a:hover::after {
-                content: "";
-                position: absolute;
-                inset: 100% 0 -2px;
-            }
-        }
     }
 
     h2 {
